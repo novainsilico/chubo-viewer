@@ -17,7 +17,7 @@ Read only what the task needs.
 
 - Run `npm run verify` before you report a change as done. Run the end-to-end tests (`npm run test:browser`) for a change to the interface.
 - The server has no authentication. Do not weaken the checks of the `Host` and `Origin` headers, or the folder limits, in `src/server.ts` and `src/storage.ts`.
-- After a change to `package-lock.json`, update `npmDepsHash` in `flake.nix`: `nix build` prints the new value.
+- After a change to `package-lock.json`, update `npmDepsHash` in `package.nix`: `nix build` prints the new value.
 - Keep the README and the user guide in step with the behavior.
 
 `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md` only.

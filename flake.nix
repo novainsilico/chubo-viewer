@@ -16,35 +16,7 @@
       system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        packageJson = builtins.fromJSON (builtins.readFile ./package.json);
-        chubo-viewer = pkgs.buildNpmPackage {
-          pname = "chubo-viewer";
-          inherit (packageJson) version;
-          src = pkgs.lib.fileset.toSource {
-            root = ./.;
-            fileset = pkgs.lib.fileset.unions [
-              ./package.json
-              ./package-lock.json
-              ./tsconfig.json
-              ./tsconfig.web.json
-              ./vite.config.ts
-              ./src
-              ./web
-            ];
-          };
-          nodejs = pkgs.nodejs_24;
-          npmDepsHash = "sha256-18loS4x4/XiiLNPSTh/fJZmiv5McvcRkYl5Q2Tb+e0A=";
-          # Build explicitly once; do not rerun prepack or dependency lifecycle
-          # scripts during the offline install and packaging phases.
-          npmFlags = [ "--ignore-scripts" ];
-          npmBuildScript = "build";
-          meta = {
-            description = "Local Markdown folder viewer and editor";
-            license = pkgs.lib.licenses.mit;
-            mainProgram = "chubo-viewer";
-            platforms = pkgs.lib.platforms.linux;
-          };
-        };
+        chubo-viewer = pkgs.callPackage ./package.nix { };
         shellPackages =
           with pkgs;
           [
@@ -85,5 +57,11 @@
         };
 
       }
-    );
+    )
+    // {
+      # For another flake or configuration: adds `pkgs.chubo-viewer`.
+      overlays.default = final: _prev: {
+        chubo-viewer = final.callPackage ./package.nix { };
+      };
+    };
 }

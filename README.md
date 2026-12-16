@@ -26,6 +26,20 @@ nix run github:novainsilico/chubo-viewer -- ./notes   # run without installing
 nix profile add github:novainsilico/chubo-viewer      # install
 ```
 
+In a home-manager or NixOS configuration, build [`package.nix`](package.nix) with your own nixpkgs:
+
+```nix
+{ pkgs, ... }:
+let
+  src = fetchTarball "https://github.com/novainsilico/chubo-viewer/archive/main.tar.gz";
+in
+{
+  home.packages = [ (pkgs.callPackage "${src}/package.nix" { }) ];
+}
+```
+
+To pin a version, replace `main` with a commit and add its `sha256`. A flake can use `overlays.default`, which adds `pkgs.chubo-viewer`.
+
 From a checkout, with Node.js 22 or later:
 
 ```sh

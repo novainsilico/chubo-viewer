@@ -30,7 +30,7 @@ Run `npm run verify` before you push, and `npm test` for a change to the interfa
 - Add a test for each behavior you change, at the lowest of the three test levels that can cover it.
 - Keep one logical change per commit. Write the subject in the imperative mood, in 72 characters or less, and say why in the body when the reason is not obvious.
 - Update the README or the [user guide](docs/GUIDE.md) when the behavior that users see changes.
-- A change to `package-lock.json` changes `npmDepsHash` in `flake.nix`. `nix build` prints the new value.
+- A change to `package-lock.json` changes `npmDepsHash` in `package.nix`. `nix build` prints the new value.
 
 ## License
 
