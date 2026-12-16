@@ -24,7 +24,7 @@ buildNpmPackage {
     ];
   };
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-18loS4x4/XiiLNPSTh/fJZmiv5McvcRkYl5Q2Tb+e0A=";
+  npmDepsHash = "sha256-NX+zNXQ0W7w5fuFZUsHvgc1QOxOiv+pirYqnFA1EphA=";
   # Build explicitly once; do not rerun prepack or dependency lifecycle
   # scripts during the offline install and packaging phases.
   npmFlags = [ "--ignore-scripts" ];

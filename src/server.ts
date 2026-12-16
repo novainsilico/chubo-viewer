@@ -203,9 +203,6 @@ export async function startServer(
           403,
           'Requests from other origins are not permitted.',
         );
-      const site = request.headers['sec-fetch-site'];
-      if (site && site !== 'same-origin' && site !== 'none')
-        throw new StorageError(403, 'Cross-site requests are not permitted.');
       if (
         !['GET', 'HEAD'].includes(request.method ?? '') &&
         suppliedOrigin !== origin
@@ -214,6 +211,23 @@ export async function startServer(
       const url = new URL(request.url ?? '/', origin);
       if (url.origin !== origin)
         throw new StorageError(403, 'Invalid request target.');
+      // A request that another site starts is refused, except the one a
+      // person makes: a link or a bookmark that opens the application itself
+      // in a tab. It gives the other site nothing to read. The API, frames,
+      // and every other kind of request stay closed.
+      const site = request.headers['sec-fetch-site'];
+      const opensApplication =
+        request.method === 'GET' &&
+        request.headers['sec-fetch-mode'] === 'navigate' &&
+        request.headers['sec-fetch-dest'] === 'document' &&
+        !url.pathname.startsWith('/api/');
+      if (
+        site &&
+        site !== 'same-origin' &&
+        site !== 'none' &&
+        !opensApplication
+      )
+        throw new StorageError(403, 'Cross-site requests are not permitted.');
       if (url.pathname.startsWith('/api/')) {
         response.setHeader('Cache-Control', 'no-store');
         const path = url.searchParams.get('path') ?? '';

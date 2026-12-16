@@ -515,6 +515,40 @@ test('accepts the public origin of a reverse proxy such as portless', async (t) 
   assert.equal(await save('notes.localhost', 'http://notes.localhost'), 403);
   assert.equal(await save('notes.localhost', direct), 403);
 });
+test('lets another site open the application in a tab, and nothing else', async (t) => {
+  const root = await fixture(t);
+  const { url } = await launch(t, root);
+  const host = new URL(url).host;
+  const get = (path, headers, method = 'GET') =>
+    raw(url, path, { Host: host, ...headers }, method);
+  const navigation = {
+    'Sec-Fetch-Mode': 'navigate',
+    'Sec-Fetch-Dest': 'document',
+  };
+  for (const site of ['cross-site', 'same-site']) {
+    const from = { 'Sec-Fetch-Site': site };
+    assert.equal(await get('/', { ...from, ...navigation }), 200, site);
+    // The API, a frame, a script request, and a write stay closed.
+    assert.equal(await get('/api/tree', { ...from, ...navigation }), 403);
+    assert.equal(
+      await get('/', {
+        ...from,
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-Dest': 'iframe',
+      }),
+      403,
+    );
+    assert.equal(
+      await get('/', {
+        ...from,
+        'Sec-Fetch-Mode': 'no-cors',
+        'Sec-Fetch-Dest': 'script',
+      }),
+      403,
+    );
+    assert.equal(await get('/', { ...from, ...navigation }, 'POST'), 403);
+  }
+});
 test('rejects a --public-url that is not an http or https URL', () => {
   for (const value of ['notes.localhost', 'ftp://notes.localhost']) {
     const result = run('--no-open', '--port', '0', '--public-url', value);
