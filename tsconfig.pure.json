@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.web.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": [
+    "web/session.ts",
+    "web/anchors.ts",
+    "web/frontmatter.ts",
+    "web/diff.ts",
+    "web/messages.ts",
+    "web/source-blocks.ts"
+  ]
+}

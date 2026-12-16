@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.web.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"]
+  },
+  "include": ["web/**/*.ts", "test/unit/**/*.ts", "test/modules/**/*.ts"]
+}

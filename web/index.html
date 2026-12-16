@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Chūbō Viewer</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/app.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#document">Skip to document</a>
+    <header class="app-header">
+      <a class="brand" href="/">Chūbō <span>Viewer</span></a>
+      <div class="formatting-slot">
+        <div id="toolbar" aria-label="Formatting" hidden></div>
+      </div>
+      <div class="header-actions">
+        <button
+          id="show-outline"
+          class="icon-button"
+          type="button"
+          aria-label="On this page"
+          aria-haspopup="dialog"
+          title="On this page"
+        ></button>
+        <button
+          id="find"
+          class="icon-button"
+          type="button"
+          aria-label="Find a document"
+          title="Find a document"
+          aria-keyshortcuts="Control+k Meta+k /"
+        ></button>
+        <button
+          id="copy"
+          type="button"
+          title="Copy the Markdown source of this document"
+          disabled
+        >
+          <span class="label">Copy</span>
+        </button>
+        <a
+          id="open-page"
+          class="header-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          hidden
+          >Open in a new tab</a
+        >
+        <span
+          id="editing-indicator"
+          class="shortcut-hint"
+          aria-live="polite"
+          hidden
+        ></span>
+        <div class="document-actions">
+          <button
+            id="edit"
+            class="primary"
+            type="button"
+            aria-keyshortcuts="e"
+            disabled
+          >
+            Edit
+          </button>
+          <button id="save" class="primary" type="button" hidden>Save</button>
+          <button id="cancel" type="button" hidden>Done</button>
+        </div>
+      </div>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Folder navigation">
+        <details id="navigation-panel" open>
+          <summary>Documents <span id="root-name"></span></summary>
+          <nav id="tree" aria-label="Documents"><p>Loading documents…</p></nav>
+          <button
+            id="show-shortcuts"
+            class="shortcut-hint"
+            type="button"
+            aria-keyshortcuts="?"
+          >
+            Keyboard shortcuts <kbd>?</kbd>
+          </button>
+        </details>
+      </aside>
+      <main id="document" tabindex="-1" aria-label="Document">
+        <div class="document-top">
+          <header class="document-header">
+            <p id="document-path">Local documentation</p>
+            <p id="status" role="status">Loading…</p>
+          </header>
+          <div id="error-notice" hidden>
+            <p id="error" role="alert"></p>
+            <div id="error-actions" class="conflict-actions" hidden>
+              <button id="copy-draft-notice" type="button">Copy draft</button>
+            </div>
+          </div>
+          <div id="disk-notice">
+            <p id="disk-warning" role="status"></p>
+            <div id="disk-actions" class="conflict-actions" hidden>
+              <button id="compare-warning" type="button">
+                Compare with disk
+              </button>
+            </div>
+          </div>
+          <section id="conflict" aria-labelledby="conflict-title" hidden>
+            <h2 id="conflict-title" tabindex="-1">Save conflict</h2>
+            <p id="conflict-message"></p>
+            <div class="conflict-actions">
+              <button id="compare-conflict" type="button">
+                Compare with disk
+              </button>
+              <button id="copy-draft" type="button">Copy draft</button>
+              <button id="overwrite" class="destructive" type="button">
+                Overwrite with my draft
+              </button>
+              <button id="reload" class="destructive" type="button">
+                Discard my draft and load the disk version
+              </button>
+            </div>
+          </section>
+        </div>
+        <div id="editor-host"></div>
+        <div id="page-view" hidden></div>
+        <section id="welcome" hidden>
+          <h1>Choose a document</h1>
+          <p>Open a file from the document list, or find it by name or path.</p>
+          <button id="choose" type="button">Find a document</button>
+        </section>
+      </main>
+      <aside class="support" aria-label="Reading tools">
+        <details id="reading-controls">
+          <summary>Preferences</summary>
+          <div class="preferences">
+            <label for="theme">Theme</label>
+            <select id="theme">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+            <label for="text-size">Text size</label>
+            <select id="text-size">
+              <option value="16">Small</option>
+              <option value="18" selected>Default</option>
+              <option value="20">Large</option>
+              <option value="22">Larger</option>
+            </select>
+            <label for="width">Document width</label>
+            <select id="width">
+              <option value="readable">Readable</option>
+              <option value="wide">Wide</option>
+            </select>
+            <label class="preference-toggle"
+              ><input
+                id="reading-shortcuts"
+                type="checkbox"
+                checked
+                aria-describedby="shortcut-description"
+              />Single-key shortcuts</label
+            >
+            <p id="shortcut-description" class="shortcut-hint">
+              Enable E, /, and ? while reading. Shortcuts such as
+              <kbd data-keys="Mod-k"></kbd> always work.
+            </p>
+          </div>
+        </details>
+        <details id="outline-panel" open>
+          <summary>On this page</summary>
+          <nav id="outline" aria-label="On this page">
+            <p>Open a document to see its headings.</p>
+          </nav>
+        </details>
+      </aside>
+    </div>
+    <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+      <div class="finder-header">
+        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+        <button id="close-shortcuts" type="button">Close shortcuts</button>
+      </div>
+      <dl class="shortcut-list">
+        <div>
+          <dt>Find a document</dt>
+          <dd><kbd data-keys="Mod-k"></kbd> or <kbd>/</kbd></dd>
+        </div>
+        <div>
+          <dt>Edit document</dt>
+          <dd><kbd>E</kbd></dd>
+        </div>
+        <div>
+          <dt>Save changes</dt>
+          <dd><kbd data-keys="Mod-s"></kbd></dd>
+        </div>
+        <div>
+          <dt>Close a menu or a dialog</dt>
+          <dd><kbd>Esc</kbd></dd>
+        </div>
+        <div>
+          <dt>Finish editing</dt>
+          <dd><kbd>Esc</kbd>, with the focus outside the document text</dd>
+        </div>
+        <div>
+          <dt>Navigate files and folders</dt>
+          <dd>
+            <kbd>↑ ↓</kbd> to move, <kbd>← →</kbd> to fold or expand,
+            <kbd>Enter</kbd> to open
+          </dd>
+        </div>
+        <div>
+          <dt>Show shortcuts</dt>
+          <dd><kbd>?</kbd></dd>
+        </div>
+      </dl>
+      <h3 class="shortcut-group">Formatting while editing</h3>
+      <dl class="shortcut-list">
+        <div>
+          <dt>Bold</dt>
+          <dd><kbd data-keys="Mod-b"></kbd></dd>
+        </div>
+        <div>
+          <dt>Italic</dt>
+          <dd><kbd data-keys="Mod-i"></kbd></dd>
+        </div>
+        <div>
+          <dt>Inline code</dt>
+          <dd><kbd data-keys="Mod-e"></kbd></dd>
+        </div>
+        <div>
+          <dt>Headings 1 to 6</dt>
+          <dd>
+            <kbd data-keys="Mod-Alt-1"></kbd> to
+            <kbd data-keys="Mod-Alt-6"></kbd>
+          </dd>
+        </div>
+        <div>
+          <dt>Bullet list</dt>
+          <dd><kbd data-keys="Mod-Alt-8"></kbd></dd>
+        </div>
+        <div>
+          <dt>Numbered list</dt>
+          <dd><kbd data-keys="Mod-Alt-7"></kbd></dd>
+        </div>
+        <div>
+          <dt>Code block</dt>
+          <dd><kbd data-keys="Mod-Alt-c"></kbd></dd>
+        </div>
+        <div>
+          <dt>Quote</dt>
+          <dd><kbd data-keys="Mod-Shift-b"></kbd></dd>
+        </div>
+      </dl>
+      <p class="shortcut-hint">
+        Single-key shortcuts work while reading, never while typing. Turn them
+        off in Preferences.
+      </p>
+    </dialog>
+    <dialog id="finder" aria-labelledby="finder-title">
+      <div class="finder-header">
+        <h2 id="finder-title">Find a document</h2>
+        <button id="close-finder" type="button">Close</button>
+      </div>
+      <label for="finder-query">Filename or folder path</label>
+      <input
+        id="finder-query"
+        type="search"
+        autocomplete="off"
+        placeholder="guides/getting-started"
+      />
+      <p id="finder-count" role="status"></p>
+      <nav id="finder-results" aria-label="Matching documents"></nav>
+    </dialog>
+    <dialog
+      id="outline-sheet"
+      class="outline-sheet"
+      aria-labelledby="outline-sheet-title"
+      closedby="any"
+    >
+      <div class="finder-header">
+        <h2 id="outline-sheet-title">On this page</h2>
+        <button id="close-outline" type="button">Close</button>
+      </div>
+      <nav id="outline-sheet-links" aria-labelledby="outline-sheet-title"></nav>
+    </dialog>
+  </body>
+</html>

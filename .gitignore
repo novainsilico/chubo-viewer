@@ -1,0 +1,53 @@
+# Build output
+dist/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.pnpm-store/
+*.tsbuildinfo
+/test-results/
+/playwright-report/
+/*.tgz
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.fleet/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Nix
+result
+result-*
+.direnv/
+
+
+# Temporary files
+/tmp
+*.tmp
+*.bak
+*.temp
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Local agent state
+/.claude/
+/.codex/

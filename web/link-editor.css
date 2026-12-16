@@ -1,0 +1,78 @@
+.link-editor {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  margin: 0;
+  max-width: calc(100vw - 1rem);
+  padding: 1rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-overlay);
+  font-size: 0.875rem;
+  /* Its width is set in web/link-editor.ts. The actions stack when it is
+     narrow. */
+  container-type: inline-size;
+}
+
+/* The scrim shows that the page is inert while the editor is open. */
+.link-editor::backdrop {
+  background: var(--scrim);
+}
+
+.link-editor form,
+.link-editor label {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.link-editor form {
+  gap: 1rem;
+}
+
+.link-editor h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.link-editor input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 1rem;
+}
+
+.link-editor input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.link-editor-error {
+  margin: 0;
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+
+.link-editor-error:empty {
+  display: none;
+}
+
+.link-editor .dialog-actions button {
+  min-height: 44px;
+}
+
+.link-editor :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .link-editor {
+    border-color: CanvasText;
+  }
+}

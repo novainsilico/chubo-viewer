@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs the fast check. npm ci enables this folder.
+exec npm run --silent verify

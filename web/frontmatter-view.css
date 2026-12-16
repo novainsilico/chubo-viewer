@@ -1,0 +1,65 @@
+/* Same font size and measure as #editor-host, so the block aligns with the
+   text. The bottom padding does not collapse with the margin of the first
+   heading, so that the edit-mode tint of the document keeps a gap below it. */
+.frontmatter {
+  container-type: inline-size;
+  max-width: 70ch;
+  margin-inline: auto;
+  padding-block-end: 0.5rem;
+  font-size: var(--document-size);
+  line-height: 1.5;
+}
+:root[data-width='wide'] .frontmatter {
+  max-width: none;
+}
+/* The marker hangs in the summary padding and lines up with the text edge.
+   The summary takes the full width, so the ellipsis cuts the end of the keys
+   only when the line is too short for them. */
+.frontmatter > summary {
+  margin-inline-start: -0.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 0.8125em;
+  font-weight: 400;
+}
+/* With very large text, the line cannot hold the label and some keys. Wrap
+   instead, so the ellipsis never cuts the label. */
+@container (max-width: 9em) {
+  .frontmatter > summary {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+.frontmatter-label {
+  color: var(--text);
+  font-weight: 600;
+}
+.frontmatter-note {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125em;
+}
+.frontmatter-source {
+  max-width: 100%;
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  color: var(--text);
+  background: var(--surface-quiet);
+  border-radius: 8px;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.85em;
+  line-height: 1.6;
+  tab-size: 2;
+}
+.frontmatter-source code {
+  font: inherit;
+}
+@media (forced-colors: active) {
+  .frontmatter-source {
+    border: 1px solid CanvasText;
+  }
+}

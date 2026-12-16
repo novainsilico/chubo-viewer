@@ -1,0 +1,67 @@
+{
+  "name": "chubo-viewer",
+  "version": "1.2.0",
+  "private": true,
+  "description": "A local Markdown folder viewer and editor. Experimental.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/novainsilico/chubo-viewer.git"
+  },
+  "homepage": "https://github.com/novainsilico/chubo-viewer#readme",
+  "bugs": "https://github.com/novainsilico/chubo-viewer/issues",
+  "type": "module",
+  "bin": {
+    "chubo-viewer": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc && vite build",
+    "dev": "npm run build && node dist/cli.js",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json && tsc -p tsconfig.unit.json && tsc -p tsconfig.pure.json",
+    "test": "npm run build && npm run test:cli && npm run test:unit && npm run test:modules && npm run test:browser",
+    "test:cli": "node --test test/cli.test.js test/media.test.js",
+    "test:unit": "node --test \"test/unit/**/*.test.ts\"",
+    "test:modules": "playwright test -c playwright.modules.config.ts",
+    "test:browser": "playwright test",
+    "test:visual": "playwright test test/browser/visual.spec.ts test/browser/authoring-visual.spec.ts",
+    "test:visual:update": "playwright test test/browser/visual.spec.ts test/browser/authoring-visual.spec.ts --update-snapshots",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run test && npm run format:check",
+    "verify": "npm run typecheck && npm run build && npm run test:cli && npm run test:unit && npm run test:modules && npm run format:check",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.64.1",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^22.20.5",
+    "prettier": "^3.9.10",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5"
+  },
+  "overrides": {
+    "katex": "$katex"
+  },
+  "dependencies": {
+    "@milkdown/kit": "^7.22.3",
+    "@milkdown/plugin-prism": "^7.22.3",
+    "ignore": "^7.0.14",
+    "katex": "^0.19.1",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-math": "^3.0.0",
+    "mermaid": "^12.2.0",
+    "micromark-extension-gfm": "^3.0.0",
+    "micromark-extension-math": "^3.1.0",
+    "open": "^11.0.4",
+    "remark-math": "^6.0.0"
+  }
+}
